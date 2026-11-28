@@ -490,6 +490,20 @@ svg text {
     padding-bottom: 6px;
 }
 
+#selected-player-info > svg {
+    display: block;
+}
+
+#selected-player-info > .legend-note {
+    margin: 2px 0;
+    line-height: 1.25;
+}
+
+#selected-player-info > .panel-note {
+    margin: 3px 0;
+    line-height: 1.3;
+}
+
 .close-candidate:hover {
     background: var(--c-grid);
 }

@@ -579,7 +579,7 @@ function renderPCAScatterplot(data) {
 function candidateTooltipHtml(d) {
     const fmt = v => (v === null || v === undefined) ? "N/D" : v;
     const narrativeColor = d.Narrative >= 0 ? RESIDUAL_COLORS_LIGHT.positive : RESIDUAL_COLORS_LIGHT.negative;
-    return `<strong>${d.Player}</strong> (${d.Season}, ${d.Team})${d.Is_MVP_Winner === 1 ? " ★ MVP" : ""}${d.Prev_MVP ? " · defending MVP" : ""}<br>` +
+    return `<strong>${d.Player}</strong> (${d.Season}, ${d.Team})${d.Is_MVP_Winner === 1 ? " ★ MVP" : ""}<br>` +
         `${d.Tactical_Era} · PTS ${d.PTS} · PIE ${d.PIE} · WS ${fmt(d.WS)} · Team W% ${fmtPct(d.Team_W_PCT)}<br>` +
         `Vote: actual <b>${fmtPctPrecise(d.MVP_Share)}</b> · expected ${fmtPctPrecise(Math.max(0, d.Expected_Share))} · ` +
         `narrative <b style="color:${narrativeColor}">${fmtSigned(d.Narrative)}</b>`;
@@ -1344,7 +1344,7 @@ function renderCandidatePanel(d) {
         .text("✕")
         .on("click", clearCandidateSelection);
     box.append("div").html(
-        `<strong>${d.Player} (${d.Season})</strong>${d.Is_MVP_Winner === 1 ? " ★" : ""}${d.Prev_MVP ? ` <span class="badge">Defending MVP</span>` : ""}`);
+        `<strong>${d.Player} (${d.Season})</strong>${d.Is_MVP_Winner === 1 ? " ★" : ""}`);
 
     const exp = Math.max(0, d.Expected_Share);
 
@@ -1353,11 +1353,11 @@ function renderCandidatePanel(d) {
     const w = box.node().getBoundingClientRect().width - 18 || 250;
     const pad = 6, plotW = w - 2 * pad;
     const x = d3.scaleLinear().domain([0, 1]).range([0, plotW]).clamp(true);
-    const svg = box.append("svg").attr("width", w).attr("height", 72);
+    const svg = box.append("svg").attr("width", w).attr("height", 34);
     const g = svg.append("g").attr("transform", `translate(${pad},0)`);
     const lastName = d.Player.split(" ").pop();
 
-    const yv = 20;
+    const yv = 24;
     g.append("text").attr("class", "model-label").attr("x", 0).attr("y", 9)
         .text(`${lastName}: expected → actual vote`);
     g.append("line").attr("class", "bar-track-line").attr("x1", 0).attr("x2", plotW).attr("y1", yv).attr("y2", yv);
@@ -1366,20 +1366,31 @@ function renderCandidatePanel(d) {
     g.append("circle").attr("cx", x(exp)).attr("cy", yv).attr("r", 4.5).attr("class", "dot-expected");
     g.append("circle").attr("cx", x(d.MVP_Share)).attr("cy", yv).attr("r", 4.5).attr("fill", residualColor(d));
 
-    const ys = 51;
+    box.append("p").attr("class", "legend-note").html(
+        [`○ expected`, `${swatch(residualColor(d), "●")} actual`]
+            .map(t => `<span class="note-item">${t}</span>`).join(""));
+
+    const gap = Math.round(d.Narrative * 100);
+    box.append("p").attr("class", "panel-note").html(
+        `Vote share: <b>${fmtPct(d.MVP_Share)}</b> actual vs ${fmtPct(exp)} expected ` +
+        `<b style="color:${residualColor(d)}"><br>(${gap >= 0 ? "+" : "−"}${Math.abs(gap)}percentage points)</b>`);
+
+    const svg2 = box.append("svg").attr("width", w).attr("height", 52);
+    const g2 = svg2.append("g").attr("transform", `translate(${pad},0)`);
+    const ys = 26;
     const info = seasonInfo[d.Season];
     const season = globalData.filter(p => p.Season === d.Season);
     const winner = season.find(p => p.Is_MVP_Winner === 1);
-    g.append("text").attr("class", "model-label").attr("x", 0).attr("y", 40)
+    g2.append("text").attr("class", "model-label").attr("x", 0).attr("y", 9)
         .text("Expected vote, all candidates of the season");
-    g.append("line").attr("class", "bar-track-line").attr("x1", 0).attr("x2", plotW).attr("y1", ys).attr("y2", ys);
+    g2.append("line").attr("class", "bar-track-line").attr("x1", 0).attr("x2", plotW).attr("y1", ys).attr("y2", ys);
     season.forEach(p => {
         if (p.Is_MVP_Winner === 1 || p === d) return;
-        g.append("circle").attr("cx", x(Math.max(0, p.Expected_Share))).attr("cy", ys).attr("r", 3.2)
+        g2.append("circle").attr("cx", x(Math.max(0, p.Expected_Share))).attr("cy", ys).attr("r", 3.2)
             .attr("class", "dot-season").append("title").text(`${p.Player}: expected ${fmtPct(Math.max(0, p.Expected_Share))}`);
     });
     if (winner) {
-        g.append("path").attr("class", "winner-star")
+        g2.append("path").attr("class", "winner-star")
             .attr("transform", `translate(${x(Math.max(0, winner.Expected_Share))},${ys})`)
             .attr("d", d3.symbol().type(d3.symbolStar).size(110)())
             .attr("fill", ERA_COLORS[winner.Tactical_Era]).attr("stroke", COLORS.white).attr("stroke-width", 0.7)
@@ -1388,22 +1399,17 @@ function renderCandidatePanel(d) {
     }
     // Selected player: same ring as "Selected candidate" in the main legend, drawn on top.
     if (d.Is_MVP_Winner !== 1) {
-        g.append("circle").attr("cx", x(exp)).attr("cy", ys).attr("r", 5.5)
+        g2.append("circle").attr("cx", x(exp)).attr("cy", ys).attr("r", 5.5)
             .attr("fill", COLORS.white).attr("stroke", SELECT_COLOR).attr("stroke-width", 2.5);
     }
-    [0, 0.5, 1].forEach(t => g.append("text").attr("class", "tick-mini").attr("x", x(t)).attr("y", ys + 17)
+    [0, 0.5, 1].forEach(t => g2.append("text").attr("class", "tick-mini").attr("x", x(t)).attr("y", ys + 17)
         .attr("text-anchor", t === 0 ? "start" : t === 1 ? "end" : "middle").text(fmtPct(t)));
 
     box.append("p").attr("class", "legend-note").html(
-        [`○ expected`, `${swatch(residualColor(d), "●")} actual`, `★ MVP (expected vote)`,
+        [`★ MVP (expected vote)`,
             ...(d.Is_MVP_Winner !== 1 ? [`<b>◯</b> selected player`] : []),
             `${swatch(COLORS.context, "●")} other candidates`]
             .map(t => `<span class="note-item">${t}</span>`).join(""));
-
-    const gap = Math.round(d.Narrative * 100);
-    box.append("p").attr("class", "panel-note").html(
-        `Vote share: <b>${fmtPct(d.MVP_Share)}</b> actual vs ${fmtPct(exp)} expected ` +
-        `<b style="color:${residualColor(d)}">(${gap >= 0 ? "+" : "−"}${Math.abs(gap)} percentage points)</b>`);
 
     let verdict;
     if (info.matches) {
