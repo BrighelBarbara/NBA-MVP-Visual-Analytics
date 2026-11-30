@@ -103,10 +103,10 @@ def main():
     print(f"   Rows: {n_rows}  |  Columns: {n_cols}")
     print(f"   AS Index = {n_rows} x {n_cols} = {as_index}")
     if not (10_000 <= as_index <= 50_000):
-        print("   ⚠️  Outside the required range (10,000-50,000): consider adding/removing columns "
+        print("   ⚠️  Outside the target range (10,000-50,000): consider adding/removing columns "
               "or revising the filter.")
     else:
-        print("   ✔️  Within the range required by the exam rules (10,000-50,000).")
+        print("   ✔️  Within the target range (10,000-50,000).")
 
 if __name__ == "__main__":
     main()
