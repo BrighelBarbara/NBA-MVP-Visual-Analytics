@@ -18,8 +18,8 @@ def load_mvp_voting() -> pd.DataFrame:
     files = list(RAW.glob("mvp_voting*.csv"))
     if not files:
         raise FileNotFoundError(
-            "Nessun file mvp_voting*.csv trovato in data/raw/. "
-            "Completa prima la raccolta dei voti MVP."
+            "No mvp_voting*.csv file found in data1/raw/. "
+            "Collect the MVP voting data first."
         )
     dfs = [pd.read_csv(f, dtype={"Rank": str}) for f in files]
     mvp = pd.concat(dfs, ignore_index=True)
@@ -78,9 +78,9 @@ def main():
 
     unmatched = merged[merged["PLAYER_ID"].isna()]
     if len(unmatched) > 0:
-        print(f"⚠️  {len(unmatched)} candidati MVP non trovati nelle statistiche giocatori:")
+        print(f"⚠️  {len(unmatched)} MVP candidates not found in the player stats:")
         print(unmatched[["Season", "Player"]].to_string(index=False))
-        print("Controlla la normalizzazione dei nomi per queste righe.\n")
+        print("Check the name normalization for these rows.\n")
 
     merged = merged[merged["PLAYER_ID"].notna()].copy()
 
@@ -99,14 +99,14 @@ def main():
 
     n_rows, n_cols = filtered.shape
     as_index = n_rows * n_cols
-    print(f"\n✅ Dataset finale salvato in: {out_path}")
-    print(f"   Righe: {n_rows}  |  Colonne: {n_cols}")
+    print(f"\n✅ Final dataset saved to: {out_path}")
+    print(f"   Rows: {n_rows}  |  Columns: {n_cols}")
     print(f"   AS Index = {n_rows} x {n_cols} = {as_index}")
     if not (10_000 <= as_index <= 50_000):
-        print("   ⚠️  Fuori dal range richiesto (10.000-50.000) — valuta di aggiungere/togliere colonne "
-              "o rivedere il filtro.")
+        print("   ⚠️  Outside the required range (10,000-50,000): consider adding/removing columns "
+              "or revising the filter.")
     else:
-        print("   ✔️  Dentro il range richiesto dal regolamento (10.000-50.000).")
+        print("   ✔️  Within the range required by the exam rules (10,000-50,000).")
 
 if __name__ == "__main__":
     main()

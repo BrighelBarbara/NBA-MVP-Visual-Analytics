@@ -1,5 +1,5 @@
 {
-  "filter": "MIN >= 20, GP >= 41 (stesso filtro dei candidati MVP)",
+  "filter": "MIN >= 20, GP >= 41 (same filter as the MVP candidates)",
   "seasons": {
     "1996-97": {
       "n": 192,

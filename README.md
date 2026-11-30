@@ -1,38 +1,41 @@
 # NBA-MVP-Visual-Analytics
 Visual Analytics dashboard investigating whether the NBA MVP Award has historically rewarded the statistically most deserving player, using PCA, coordinated views, and interactive analytics on 1996-2023 NBA data.
 
-## Avvio della dashboard
+## Running the dashboard
 
-La dashboard carica i dati con `d3.csv`/`d3.json`, quindi va servita da un
-server locale (aprire `index.html` direttamente dal file system non funziona):
+The dashboard loads its data with `d3.csv`/`d3.json`, so it must be served by a
+local server (opening `index.html` directly from the file system does not work):
 
 ```
 python3 -m http.server 8000
 ```
 
-poi aprire <http://localhost:8000>.
+then open <http://localhost:8000>.
+
+Alternatively, in VS Code: right-click `index.html` → **Open with Live Server**
+(Live Server extension).
 
 ## Dataset
 
-`data/mvp_candidates_pca.csv`: 354 candidati MVP (giocatori che hanno ricevuto
-almeno un voto, con MIN ≥ 20 e GP ≥ 41) su 27 stagioni, 1996-97 → 2022-23.
-41 colonne, AS Index = 14.514. Fonti: statistiche dal repo
+`data/mvp_candidates_pca.csv`: 354 MVP candidates (players who received at
+least one vote, with MIN ≥ 20 and GP ≥ 41) across 27 seasons, 1996-97 → 2022-23.
+41 columns, AS Index = 14,514. Sources: player statistics from the
 [Brescou/NBA-dataset-stats-player-team](https://github.com/Brescou/NBA-dataset-stats-player-team)
-(`data1/raw/nba_stats_repo/`, solo i 4 file di regular season usati dalla pipeline), voti MVP da Basketball-Reference
-(`data1/raw/mvp_voting.csv`).
+repository (`data1/raw/nba_stats_repo/`, only the 4 regular-season files used by the pipeline),
+MVP voting from Basketball-Reference (`data1/raw/mvp_voting.csv`).
 
 ## Pipeline
 
-Ogni passo legge l'output del precedente; rieseguirla tutta riproduce
-esattamente i file versionati.
+Each step reads the output of the previous one; rerunning the whole pipeline
+reproduces the versioned files exactly.
 
 | # | Script | Output |
 |---|---|---|
-| 1 | `data1/scripts/build_dataset.py`: merge statistiche + voti, filtri, era tattica | `data1/processed/mvp_candidates_final.csv` |
-| 2 | `Visual Analytics/cleaning_dataset.py`: selezione e rinomina colonne | `Visual Analytics/mvp_candidates_cleaned.csv` |
-| 3 | `Visual Analytics/compute_pca.py`: PCA su 24 statistiche individuali standardizzate | `data/mvp_candidates_pca.csv`, `data/pca_meta.json` |
-| 4 | `data1/scripts/league_averages.py`: media di lega per stagione (riferimento della Line Chart) | `data/league_averages.json` |
-| 5 | `analysis/mvp_merit_analysis.py`: modello del voto e insight | `data/insights/insights.json` |
+| 1 | `data1/scripts/build_dataset.py`: merges stats + votes, filters, tactical era | `data1/processed/mvp_candidates_final.csv` |
+| 2 | `Visual Analytics/cleaning_dataset.py`: selects and renames columns | `Visual Analytics/mvp_candidates_cleaned.csv` |
+| 3 | `Visual Analytics/compute_pca.py`: PCA on 24 standardized individual statistics | `data/mvp_candidates_pca.csv`, `data/pca_meta.json` |
+| 4 | `data1/scripts/league_averages.py`: league average per season (Line Chart reference) | `data/league_averages.json` |
+| 5 | `analysis/mvp_merit_analysis.py`: vote model and insights | `data/insights/insights.json` |
 
 ```
 python3 data1/scripts/build_dataset.py
@@ -42,12 +45,12 @@ python3 data1/scripts/league_averages.py
 python3 analysis/mvp_merit_analysis.py
 ```
 
-Dipendenze: `pandas`, `numpy`, `scikit-learn`, `unidecode`.
+Dependencies: `pandas`, `numpy`, `scikit-learn`, `unidecode`.
 
-## Struttura
+## Structure
 
-- `index.html`, `js/app.js`, `css/styles.css`: dashboard D3.js v7 (interfaccia in inglese).
-- `data/`: file caricati dalla dashboard (output della pipeline).
-- `data1/`, `Visual Analytics/`, `analysis/`: script e dati intermedi della pipeline.
+- `index.html`, `js/app.js`, `css/styles.css`: D3.js v7 dashboard.
+- `data/`: files loaded by the dashboard (pipeline output).
+- `data1/`, `Visual Analytics/`, `analysis/`: pipeline scripts and intermediate data.
 
-Metodo, insight e limiti sono descritti nel report finale del progetto.
+Method, insights and limitations are described in the project's final report.

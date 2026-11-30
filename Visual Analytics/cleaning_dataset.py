@@ -61,9 +61,9 @@ def clean_mvp_dataset(input_path: str, output_path: str):
 
   df_clean.to_csv(output_path, index=False)
   print(
-      f'Pulizia completata con successo!'
-      f' Generato file: {output_path} ({df_clean.shape[0]} righe, '
-      f'{df_clean.shape[1]} colonne)'
+      f'Cleaning completed successfully!'
+      f' Generated file: {output_path} ({df_clean.shape[0]} rows, '
+      f'{df_clean.shape[1]} columns)'
   )
 
 if __name__ == '__main__':

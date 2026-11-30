@@ -60,10 +60,10 @@ def compute_mvp_pca(
     var_pc1 = pca.explained_variance_ratio_[0]
     var_pc2 = pca.explained_variance_ratio_[1]
 
-    print(f"Varianza Spiegata PC1: {var_pc1:.4f} ({var_pc1*100:.2f}%)")
-    print(f"Varianza Spiegata PC2: {var_pc2:.4f} ({var_pc2*100:.2f}%)")
+    print(f"Explained variance PC1: {var_pc1:.4f} ({var_pc1*100:.2f}%)")
+    print(f"Explained variance PC2: {var_pc2:.4f} ({var_pc2*100:.2f}%)")
     print(
-        f"Varianza Cumulata: "
+        f"Cumulative variance: "
         f"{var_pc1 + var_pc2:.4f} "
         f"({(var_pc1 + var_pc2)*100:.2f}%)"
     )
@@ -84,8 +84,8 @@ def compute_mvp_pca(
     with open(output_meta_file, "w") as f:
         json.dump(meta, f, indent=2)
 
-    print(f"Dataset PCA salvato in: '{output_pca_file}'")
-    print(f"Metadati PCA salvati in: '{output_meta_file}'")
+    print(f"PCA dataset saved to: '{output_pca_file}'")
+    print(f"PCA metadata saved to: '{output_meta_file}'")
 
 if __name__ == "__main__":
     compute_mvp_pca()

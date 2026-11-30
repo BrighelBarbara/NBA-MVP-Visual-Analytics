@@ -27,7 +27,7 @@ def main():
     df = trad.merge(adv, on=["PLAYER_ID", "SEASON"], how="left")
     df = df[(df["MIN"] >= 20) & (df["GP"] >= 41)]
 
-    out = {"filter": "MIN >= 20, GP >= 41 (stesso filtro dei candidati MVP)", "seasons": {}}
+    out = {"filter": "MIN >= 20, GP >= 41 (same filter as the MVP candidates)", "seasons": {}}
     for season, g in df.groupby("SEASON"):
         out["seasons"][season] = {"n": int(len(g))}
         for name, col in METRICS.items():
@@ -35,7 +35,7 @@ def main():
 
     with open(OUT_FILE, "w") as f:
         json.dump(out, f, indent=2)
-    print(f"Medie di lega per {len(out['seasons'])} stagioni salvate in {OUT_FILE}")
+    print(f"League averages for {len(out['seasons'])} seasons saved to {OUT_FILE}")
 
 if __name__ == "__main__":
     main()

@@ -166,7 +166,7 @@ def mvp_score_weights(rows):
     total = float(model.coef_.sum())
 
     return {
-        "method": "Ridge(alpha=1, positive=True) su z-score, target MVP_Share, pesi normalizzati a somma 1",
+        "method": "Ridge(alpha=1, positive=True) on z-scores, target MVP_Share, weights normalized to sum to 1",
         "n": len(data),
         "r2": round(float(model.score(X, y)), 3),
         "weights": {m: round(float(c) / total, 3) for m, c in zip(SCORE_METRICS, model.coef_)},
@@ -442,9 +442,9 @@ def narrative_cases(rows):
             "year": "2016-17",
             "next_year": "2017-18",
             "reason": (
-                "Paul George non ricevette voti MVP nel 2017-18, quindi non "
-                "compare tra i candidati: il suo USG_PCT non e' nel dataset "
-                "e il gap calcolato solo sui candidati sarebbe fuorviante."
+                "Paul George received no MVP votes in 2017-18, so he is not "
+                "among the candidates: his USG_PCT is not in the dataset "
+                "and a gap computed on candidates only would be misleading."
             ),
         },
     }
@@ -495,7 +495,7 @@ def win_rate_threshold_effect(rows):
 
     return {
         "n_serious_candidates": len(serious),
-        "serious_definition": "PIE rank <= 5 nella propria stagione",
+        "serious_definition": "PIE rank <= 5 within their own season",
         "collapse_definition": f"MVP_Share < {COLLAPSE_THRESHOLD}",
         "bands": bands,
         "fine_bins": fine_bins,
@@ -525,42 +525,42 @@ def main():
         json.dump(result, f, indent=2)
 
     top = result["most_anomalous_winner"]
-    print(f"Insights scritti in {OUTPUT_PATH}")
-    print(f"Vincitore piu' anomalo: {top['player']} ({top['season']}) "
+    print(f"Insights written to {OUTPUT_PATH}")
+    print(f"Most anomalous winner: {top['player']} ({top['season']}) "
           f"- PIE_rank={top['PIE_rank']}/{top['PIE_n']}, "
           f"WS_rank={top['WS_rank']}/{top['WS_n']}, "
           f"Team_W_PCT_rank={top['Team_W_PCT_rank']}/{top['Team_W_PCT_n']}")
-    print(f"Modello voter-fatigue: R^2={result['voter_fatigue']['r2']}, "
-          f"residuo medio incumbent={result['voter_fatigue']['mean_residual_incumbents']:+.3f} "
-          f"vs altri={result['voter_fatigue']['mean_residual_others']:+.3f}")
+    print(f"Voter-fatigue model: R^2={result['voter_fatigue']['r2']}, "
+          f"mean incumbent residual={result['voter_fatigue']['mean_residual_incumbents']:+.3f} "
+          f"vs others={result['voter_fatigue']['mean_residual_others']:+.3f}")
 
     vm = result["vote_model"]
-    print(f"Modello del voto: R^2={vm['global']['r2']} | scelta statistica = MVP reale in "
-          f"{vm['n_matches']}/{vm['n_seasons']} stagioni | MVP controcorrente (scarto>=0.15): "
+    print(f"Vote model: R^2={vm['global']['r2']} | statistical pick = actual MVP in "
+          f"{vm['n_matches']}/{vm['n_seasons']} seasons | contrarian MVPs (gap>=0.15): "
           + ", ".join(f"{s['winner']} {s['season']}" for s in vm['big_mismatches'])
-          + f" | stagioni consecutive senza: {vm['seasons_since_last_big_mismatch']}")
+          + f" | consecutive seasons without one: {vm['seasons_since_last_big_mismatch']}")
     for era, e in vm["by_era"].items():
         print(f"  {era:14s} n={e['n']:3d} R^2={e['r2']} PIE={e['coef']['PIE']} {e['ci95']['PIE']} "
               f"W%={e['coef']['Team_W_PCT']} {e['ci95']['Team_W_PCT']}")
     print(f"  PIE Small-Ball - Pre-Analytics: {vm['pie_coef_diff_smallball_vs_preanalytics']}")
 
     pe = result["position_effect"]
-    print(f"Guardie vs lunghi: narrativa {pe['overall']['guards']['mean_narrative']:+.3f} vs "
+    print(f"Guards vs bigs: narrative {pe['overall']['guards']['mean_narrative']:+.3f} vs "
           f"{pe['overall']['bigs']['mean_narrative']:+.3f} (t={pe['overall']['welch_t']}, p={pe['overall']['p_value']}) | "
-          f"MVP controcorrente guardia su lungo: {pe['n_guard_over_big']}/{len(pe['big_mismatch_shifts'])}")
+          f"contrarian MVPs, guard over big: {pe['n_guard_over_big']}/{len(pe['big_mismatch_shifts'])}")
     for era, e in pe["by_era"].items():
-        print(f"  {era:14s} diff={e['diff']:+.3f} p={e['p_value']}  MVP guardie/lunghi={pe['winners_by_era'][era]}")
+        print(f"  {era:14s} diff={e['diff']:+.3f} p={e['p_value']}  MVP guards/bigs={pe['winners_by_era'][era]}")
     rb = result["robustness_ws"]
-    print(f"Robustezza WS ({rb['seasons_compared']} stagioni dal {rb['first_season']}, R^2={rb['r2_ws_model']}): "
-          f"stessa scelta statistica in {rb['same_statistical_choice']}/{rb['seasons_compared']} | "
-          f"controcorrente PIE={rb['big_mismatches_pie']} WS={rb['big_mismatches_ws']}")
+    print(f"WS robustness ({rb['seasons_compared']} seasons from {rb['first_season']}, R^2={rb['r2_ws_model']}): "
+          f"same statistical pick in {rb['same_statistical_choice']}/{rb['seasons_compared']} | "
+          f"contrarian PIE={rb['big_mismatches_pie']} WS={rb['big_mismatches_ws']}")
 
     sw = result["mvp_score_weights"]
-    print(f"Pesi MVP Score (R^2={sw['r2']}, n={sw['n']}): {sw['weights']}")
+    print(f"MVP Score weights (R^2={sw['r2']}, n={sw['n']}): {sw['weights']}")
 
     wt = result["win_rate_threshold"]
-    print(f"Effetto-soglia W_PCT (n={wt['n_serious_candidates']} candidati forti): "
-          f"<55% -> {wt['bands']['under_55']['collapse_rate_pct']}% crollati | "
+    print(f"W_PCT threshold effect (n={wt['n_serious_candidates']} strong candidates): "
+          f"<55% -> {wt['bands']['under_55']['collapse_rate_pct']}% collapsed | "
           f"55-65% -> {wt['bands']['band_55_65']['collapse_rate_pct']}% | "
           f">=65% -> {wt['bands']['over_65']['collapse_rate_pct']}%")
 

@@ -664,7 +664,7 @@
     ]
   },
   "mvp_score_weights": {
-    "method": "Ridge(alpha=1, positive=True) su z-score, target MVP_Share, pesi normalizzati a somma 1",
+    "method": "Ridge(alpha=1, positive=True) on z-scores, target MVP_Share, weights normalized to sum to 1",
     "n": 304,
     "r2": 0.523,
     "weights": {
@@ -1594,12 +1594,12 @@
       "team": "OKC",
       "year": "2016-17",
       "next_year": "2017-18",
-      "reason": "Paul George non ricevette voti MVP nel 2017-18, quindi non compare tra i candidati: il suo USG_PCT non e' nel dataset e il gap calcolato solo sui candidati sarebbe fuorviante."
+      "reason": "Paul George received no MVP votes in 2017-18, so he is not among the candidates: his USG_PCT is not in the dataset and a gap computed on candidates only would be misleading."
     }
   },
   "win_rate_threshold": {
     "n_serious_candidates": 135,
-    "serious_definition": "PIE rank <= 5 nella propria stagione",
+    "serious_definition": "PIE rank <= 5 within their own season",
     "collapse_definition": "MVP_Share < 0.1",
     "bands": {
       "under_55": {
